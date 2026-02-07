@@ -51,10 +51,19 @@ def main():
 
         # check for collision
         for thing in asteroids:
+            # astroide collision with player
             if thing.collides_with(player):
                 log_event("player_hit")
                 print("Game over!")
                 sys.exit()
+            
+            # astroid collision with shots
+            for bullet in shots:
+                if thing.collides_with(bullet):
+                    log_event("asteroid_shot")
+                    bullet.kill() # remove the shot
+                    thing.split() # split the asteroid
+                
 
         
         # draw
