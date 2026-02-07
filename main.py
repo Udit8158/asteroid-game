@@ -1,10 +1,13 @@
 import os
+import sys
 os.environ["PYGAME_HIDE_SUPPORT_PROMPT"] = "1"
 
 import pygame
 from constants import SCREEN_HEIGHT, SCREEN_WIDTH
-from logger import log_state
+from logger import log_state, log_event
 from player import Player
+from asteroid import Asteroid
+from asteroidfield import AsteroidField
 
 def main():
     # Initializing pygame
@@ -14,17 +17,46 @@ def main():
     # Creating a screen instance
     screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
 
+    # Create groups
+    updatable = pygame.sprite.Group()
+    drawable = pygame.sprite.Group()
+    asteroids = pygame.sprite.Group()
+
+    # Add the player and asteroid classes in the groups
+    Player.containers = (updatable, drawable)
+    Asteroid.containers = (asteroids, updatable, drawable)
+    AsteroidField.containers = (updatable)
+
     # Create a player 
     player = Player(x=SCREEN_WIDTH/2, y=SCREEN_HEIGHT/2)
+
+    # New astroids
+    new_asteroids = AsteroidField()
 
     # Gameloop
     while True:
         log_state()
+
+        # setting 60 FPS
         dt = clock.tick(60) / 1000 # ms to seconds
 
         screen.fill("black")
-        player.draw(screen)
-        player.update(dt)
+
+        # update
+        updatable.update(dt)
+
+        # check for collision
+        for thing in asteroids:
+            if thing.collides_with(player):
+                log_event("player_hit")
+                print("Game over!")
+                sys.exit()
+
+        
+        # draw
+        for thing in drawable:
+            thing.draw(screen)
+        
         pygame.display.flip()
 
         for event in pygame.event.get():
